@@ -48,10 +48,15 @@ export function Document(
               versions={versions}
               activeVersion={activeVersion}
             />
-            <MainContent page={page} header={<PageHeader page={page} sourceUrl={sourceUrl} />}>
+            <MainContent
+              page={page}
+              header={<PageHeader page={page} sourceUrl={sourceUrl} />}
+              activeVersion={activeVersion}
+            >
               {children}
             </MainContent>
           </div>
+          <pagefind-modal />
         </body>
       </html>
     )
@@ -70,9 +75,12 @@ function MobileHeader(handle: Handle<{ page: PageDefinition }>) {
           aria-hidden="true"
           tabIndex={-1}
         />
-        <a href="https://remix.run" mix={mobileLogoBannerCss}>
-          <RemixLogos />
-        </a>
+        <div mix={mobileLogoBannerCss}>
+          <a href="https://remix.run">
+            <RemixLogos />
+          </a>
+          <pagefind-modal-trigger compact hide-shortcut />
+        </div>
         <label
           for="nav-toggle"
           mix={mobileTopBarCss}
@@ -142,6 +150,8 @@ function Head(
           <link key={href} rel="modulepreload" href={href} />
         ))}
         <script type="module" src={entryHref} />
+        <link href="/pagefind/pagefind-component-ui.css" rel="stylesheet" />
+        <script src="/pagefind/pagefind-component-ui.js" type="module" />
         <RMX_01 />
       </head>
     )
@@ -149,10 +159,15 @@ function Head(
 }
 
 function MainContent(
-  handle: Handle<{ page: PageDefinition; header?: RemixNode; children: RemixNode | RemixNode[] }>,
+  handle: Handle<{
+    page: PageDefinition
+    header?: RemixNode
+    children: RemixNode | RemixNode[]
+    activeVersion?: string
+  }>,
 ) {
   return () => (
-    <main mix={mainCss}>
+    <main mix={mainCss} data-pagefind-body={handle.props.activeVersion == null || undefined}>
       <div mix={pageWrapCss}>
         <div mix={[pageContentCss, handle.props.page.css]}>
           {handle.props.header}
@@ -279,6 +294,7 @@ function Sidebar(
               <a href="https://remix.run" class="logo">
                 <RemixLogos />
               </a>
+              <pagefind-modal-trigger compact hide-shortcut />
             </div>
 
             <VersionSwitcher versions={versions} activeVersion={activeVersion} />
@@ -691,12 +707,18 @@ const sidebarStickyCss = css({
 
 const sidebarIntroCss = css({
   display: 'flex',
-  flexDirection: 'column',
-  gap: theme.space.xs,
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
   paddingBottom: theme.space.sm,
   marginBottom: theme.space.sm,
   [MOBILE_NAV_MEDIA_RULE]: {
     display: 'none',
+  },
+  // Style the Pagefind trigger button to blend with the sidebar
+  '& pagefind-modal-trigger': {
+    '--pf-background': theme.colors.action.secondary.background,
+    '--pf-border': theme.colors.action.secondary.border,
   },
 })
 
@@ -987,6 +1009,11 @@ const mobileLogoBannerCss = css({
     padding: `${theme.space.lg}`,
     backgroundColor: theme.surface.lvl3,
     borderBottom: `1px solid ${theme.colors.border.subtle}`,
+  },
+  // Style the Pagefind trigger button to blend with the banner background
+  '& pagefind-modal-trigger': {
+    '--pf-background': theme.colors.action.secondary.background,
+    '--pf-border': theme.colors.action.secondary.border,
   },
 })
 
