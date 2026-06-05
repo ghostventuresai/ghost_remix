@@ -19,37 +19,26 @@
   ],
   "type": "module",
   "bin": {
-    "node-hmr": "./src/cli-entry.ts"
+    "node-hmr": "./dist/cli-entry.js"
   },
   "exports": {
-    ".": "./src/index.ts",
-    "./cli": "./src/cli.ts",
-    "./register": "./src/register.ts",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./cli": {
+      "types": "./dist/cli.d.ts",
+      "default": "./dist/cli.js"
+    },
+    "./register": {
+      "types": "./dist/register.d.ts",
+      "default": "./dist/register.js"
+    },
     "./package.json": "./package.json"
   },
-  "publishConfig": {
-    "bin": {
-      "node-hmr": "./dist/cli-entry.js"
-    },
-    "exports": {
-      ".": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.js"
-      },
-      "./cli": {
-        "types": "./dist/cli.d.ts",
-        "default": "./dist/cli.js"
-      },
-      "./register": {
-        "types": "./dist/register.d.ts",
-        "default": "./dist/register.js"
-      },
-      "./package.json": "./package.json"
-    }
-  },
   "dependencies": {
-    "@remix-run/component-hmr": "workspace:^",
-    "@remix-run/terminal": "workspace:^",
+    "@remix-run/component-hmr": "remix-run/remix#preview/pr-11515&path:packages/component-hmr",
+    "@remix-run/terminal": "remix-run/remix#preview/pr-11515&path:packages/terminal",
     "chokidar": "^5.0.0"
   },
   "devDependencies": {
